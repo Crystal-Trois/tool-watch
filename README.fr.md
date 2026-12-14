@@ -8,6 +8,10 @@ Pour chacune, vous cliquez **Approfondir** ou **Rejeter**. Un approfondissement 
 
 Claude n'installe, n'achète et ne configure **rien**. Il propose, vous décidez.
 
+Une réalisation de [Crystal Trois](https://crystal-trois.com), société d'accompagnement à la transformation IA orientée fonds, dirigeants et comex.
+
+Nous l'utilisons pour suivre les outils utiles à nos produits, dont [Ideat-IA](https://ideat-ia.com) (débat entre plusieurs modèles d'IA), [Accessibility Sentinel](https://accessibility-sentinel.com) (audit RGAA et WCAG) et [Listen AI Pro](https://listen-ai-pro.com) (transcription de réunions).
+
 ## Ce qu'il faut
 
 - L'application **Claude desktop** (onglet Code) avec un abonnement claude.ai qui inclut les Artifacts.

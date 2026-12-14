@@ -8,6 +8,10 @@ For each one you click **Deep dive** or **Reject**. A deep dive is a detailed an
 
 Claude installs, buys and configures **nothing**. It proposes, you decide.
 
+Built by [Crystal Trois](https://crystal-trois.com), an AI transformation advisory firm working with investment funds, business leaders and executive committees.
+
+We use it to watch for tools useful to our own products, including [Ideat-IA](https://ideat-ia.com) (debates between several AI models), [Accessibility Sentinel](https://accessibility-sentinel.com) (RGAA and WCAG audits) and [Listen AI Pro](https://listen-ai-pro.com) (meeting transcription).
+
 ## Requirements
 
 - The **Claude desktop app** (Code tab) with a claude.ai subscription that includes Artifacts.
