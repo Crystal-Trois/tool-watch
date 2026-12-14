@@ -10,7 +10,13 @@ Claude installs, buys and configures **nothing**. It proposes, you decide.
 
 Built by [Crystal Trois](https://crystal-trois.com), an AI transformation advisory firm working with investment funds, business leaders and executive committees.
 
-We use it to watch for tools useful to our own products, including [Ideat-IA](https://ideat-ia.com) (debates between several AI models), [Accessibility Sentinel](https://accessibility-sentinel.com) (RGAA and WCAG audits) and [Listen AI Pro](https://listen-ai-pro.com) (meeting transcription).
+Our other work:
+
+- [Ideat-IA](https://ideat-ia.com): decision support from a panel of experts played by several AI models
+- [Partie Adverse](https://partie-adverse.com): prepares an out-of-court settlement, with AI models confronting both sides of a dispute
+- [Accessibility Sentinel](https://accessibility-sentinel.com): digital accessibility research and audits (RGAA and WCAG)
+- [Tradeshow Video Player](https://video-player.crystal-trois.com): stand-alone video player for trade shows, museums and lobbies
+- [Listen AI Pro](https://listen-ai-pro.com): meeting transcription with the AI of your choice
 
 ## Requirements
 
