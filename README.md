@@ -26,7 +26,7 @@ Our other work:
 ## Install
 
 ```bash
-claude plugin marketplace add jherard-fr/tool-watch
+claude plugin marketplace add Crystal-Trois/tool-watch
 ```
 
 ```bash
