@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tool watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout : bandeau de synthèse, puis fil de propositions groupées par semaine ; colonne unique de 860px max. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --fg:#17201d; --muted:#5d6b66; --line:#d9e0dd;
+  --accent:#0f6b5c; --accent-soft:#e1efeb;
+  --go:#0f6b5c; --go-soft:#dcefe9; --no:#a33b2b; --no-soft:#f6e3df; --deep:#7a4f00; --deep-soft:#f7ecd6;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111715; --surface:#18201d; --fg:#e4ebe8; --muted:#94a39d; --line:#2a3531;
+  --accent:#5cc4ae; --accent-soft:#1c3530;
+  --go:#5cc4ae; --go-soft:#183a32; --no:#f08d7c; --no-soft:#3d221d; --deep:#e8b75a; --deep-soft:#3a2e15;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111715; --surface:#18201d; --fg:#e4ebe8; --muted:#94a39d; --line:#2a3531;
+  --accent:#5cc4ae; --accent-soft:#1c3530;
+  --go:#5cc4ae; --go-soft:#183a32; --no:#f08d7c; --no-soft:#3d221d; --deep:#e8b75a; --deep-soft:#3a2e15;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:0 16px}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 64px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(28px,5vw,40px)/1.05 var(--display);margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:0;max-width:62ch}
+.summary{display:flex;flex-wrap:wrap;gap:8px 18px;font:400 13px/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.summary b{color:var(--fg);font-weight:500}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab{font:500 13px/1 var(--body);background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tab .n{font-family:var(--mono);margin-left:6px;opacity:.75}
+.tab:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.week{display:flex;flex-direction:column;gap:12px}
+.week h2{font:600 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 0;display:flex;gap:10px;align-items:center}
+.week h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card[data-status="valide"]{border-color:var(--go)}
+.card[data-status="rejete"],.card[data-status="traite"]{opacity:.62}
+.top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.kind{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.card h3{font:700 18px/1.25 var(--display);margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.card h3 a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.card h3 a:hover{border-color:var(--accent)}
+.status{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px}
+.status.valide{background:var(--go-soft);color:var(--go)}
+.status.traite{background:var(--accent-soft);color:var(--accent)}
+.status.rejete{background:var(--no-soft);color:var(--no)}
+.status.approfondi{background:var(--deep-soft);color:var(--deep)}
+.card p{margin:0;max-width:72ch;overflow-wrap:anywhere}
+.why{color:var(--fg)}
+.why strong{font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.chip{font:500 12px/1 var(--body);border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--fg);background:var(--bg)}
+.sep{color:var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+textarea{flex:1 1 260px;min-width:0;font:400 13.5px/1.4 var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical;min-height:38px}
+.btn{font:600 13px/1 var(--body);border-radius:6px;padding:11px 14px;cursor:pointer;border:1px solid transparent}
+.btn.go{background:var(--go);color:var(--surface)}
+.btn.no{background:transparent;color:var(--no);border-color:var(--no)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--muted);font-style:italic}
+details.deep{border-top:1px dashed var(--line);padding-top:10px}
+details.deep summary{cursor:pointer;font-weight:600;color:var(--deep)}
+.deep-body{white-space:pre-wrap;margin-top:8px;font-size:14px;max-width:72ch}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:left}
+.empty b{color:var(--fg)}
+.queue{background:var(--deep-soft);border:1px solid var(--deep);border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.queue p{margin:0;max-width:72ch}
+.queue code{font:400 12.5px/1.45 var(--mono);display:block;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere;user-select:all}
+.queue .btn{align-self:flex-start}
+.projects summary{cursor:pointer;font:500 13px/1.4 var(--mono);color:var(--muted)}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.plist .chip.new{border-color:var(--accent);color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:6px;font-size:13px}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s,border-color .2s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="eyebrow"></span>
+    <h1 id="title"></h1>
+    <p class="lede" id="lede"></p>
+    <div class="summary" id="summary"></div>
+  </header>
+  <section class="queue" id="queue" hidden></section>
+  <details class="projects" id="projects" hidden>
+    <summary id="projects-sum"></summary>
+    <div class="plist" id="plist"></div>
+  </details>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <main id="list"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const I18N = {
+ "en": {
+  "title": "Tool watch",
+  "eyebrow": "Weekly watch - skills, plugins, MCP and tools",
+  "lede": "Every {{DAY}}, Claude goes through your projects, searches for what could serve them and puts its proposals here. Click Deep dive or Reject. Deep dives are written every day around {{TIME}}. Rejected items never come back.",
+  "loading": "Loading proposals…",
+  "tracked": "Tracked projects",
+  "fresh": "{n} new this week",
+  "kind": {
+   "skill": "Skill",
+   "plugin": "Plugin",
+   "mcp": "MCP",
+   "outil": "Tool",
+   "service": "Service",
+   "lib": "Library"
+  },
+  "status": {
+   "nouveau": "To review",
+   "valide": "Deep dive requested",
+   "approfondi": "Analysed",
+   "traite": "Done",
+   "rejete": "Rejected"
+  },
+  "tabs": {
+   "nouveau": "To review",
+   "valide": "Requested",
+   "approfondi": "Analysed",
+   "traite": "Done",
+   "rejete": "Rejected",
+   "all": "All"
+  },
+  "effort": {
+   "low": "low",
+   "medium": "medium",
+   "high": "high"
+  },
+  "prompt": "Process the tool watch deep dives now (tool-watch skill, deep dives only).",
+  "lastRun": "Last run",
+  "queue": "Waiting for a deep dive: {n}.",
+  "queueHelp": "The analysis runs every day around {{TIME}}. To run it now, copy this instruction into Claude Code:",
+  "copy": "Copy the instruction",
+  "copied": "Instruction copied",
+  "selected": "Selected: press Ctrl+C or Cmd+C",
+  "deep": "Deep dive",
+  "ask": "Deep dive",
+  "note": "Your note: ",
+  "done": "Done",
+  "back": "Back to analysed",
+  "reset": "Back to review",
+  "placeholder": "Note for Claude (optional): angle to study, reason to reject…",
+  "reject": "Reject",
+  "why": "For you:",
+  "effortLabel": "Effort",
+  "pending": "Analysis pending: runs every day around {{TIME}}.",
+  "noDb": "Proposals are stored in this page database. Open it signed in to claude.ai to see and answer them.",
+  "emptyNew": "Nothing to review. The next run will put its proposals here.",
+  "emptyOther": "No proposal in this category.",
+  "week": "Week {n} - {y}",
+  "noDate": "No date",
+  "locale": "en-GB",
+  "tDone": "Marked as done",
+  "tAsk": "Noted: analysed at the next daily run",
+  "tReject": "Proposal rejected",
+  "tReset": "Back to review",
+  "tRead": "You can only read this page",
+  "tFail": "Could not save, try again shortly"
+ },
+ "fr": {
+  "title": "Veille outils",
+  "eyebrow": "Veille hebdomadaire - skills, plugins, MCP et outils",
+  "lede": "Chaque {{DAY}}, Claude parcourt vos projets, cherche ce qui pourrait leur servir et dépose ici ses propositions. Cliquez sur Approfondir ou Rejeter. Les analyses sont rédigées chaque jour vers {{TIME}}. Les rejets ne reviennent plus.",
+  "loading": "Chargement des propositions…",
+  "tracked": "Projets suivis",
+  "fresh": "{n} nouveau(x) cette semaine",
+  "kind": {
+   "skill": "Skill",
+   "plugin": "Plugin",
+   "mcp": "MCP",
+   "outil": "Outil",
+   "service": "Service",
+   "lib": "Librairie"
+  },
+  "status": {
+   "nouveau": "À traiter",
+   "valide": "À approfondir",
+   "approfondi": "Approfondi",
+   "traite": "Traité",
+   "rejete": "Rejeté"
+  },
+  "tabs": {
+   "nouveau": "À traiter",
+   "valide": "À approfondir",
+   "approfondi": "Approfondis",
+   "traite": "Traités",
+   "rejete": "Rejetés",
+   "all": "Toutes"
+  },
+  "effort": {
+   "low": "faible",
+   "medium": "moyen",
+   "high": "élevé"
+  },
+  "prompt": "Traite les validations de la veille outils maintenant (skill tool-watch, approfondissements seuls).",
+  "lastRun": "Dernière veille",
+  "queue": "Sujets à approfondir : {n}.",
+  "queueHelp": "L'analyse est lancée chaque jour vers {{TIME}}. Pour la lancer tout de suite, copiez cette consigne dans Claude Code :",
+  "copy": "Copier la consigne",
+  "copied": "Consigne copiée",
+  "selected": "Sélectionnée : faites Ctrl+C ou Cmd+C",
+  "deep": "Analyse approfondie",
+  "ask": "Approfondir",
+  "note": "Votre note : ",
+  "done": "Traité",
+  "back": "Remettre dans les approfondis",
+  "reset": "Remettre à traiter",
+  "placeholder": "Note pour Claude (facultatif) : angle à approfondir, raison du rejet…",
+  "reject": "Rejeter",
+  "why": "Pour vous :",
+  "effortLabel": "Effort",
+  "pending": "Analyse en attente : lancée chaque jour vers {{TIME}}.",
+  "noDb": "Les propositions sont stockées dans la base de cette page. Ouvrez-la connecté à claude.ai pour les voir et y répondre.",
+  "emptyNew": "Rien à traiter. La prochaine veille déposera ses propositions ici.",
+  "emptyOther": "Aucune proposition dans cette catégorie.",
+  "week": "Semaine {n} - {y}",
+  "noDate": "Sans date",
+  "locale": "fr-FR",
+  "tDone": "Marqué traité",
+  "tAsk": "Noté : analyse au prochain passage quotidien",
+  "tReject": "Proposition rejetée",
+  "tReset": "Remise à traiter",
+  "tRead": "Vous n'avez que la lecture sur cette page",
+  "tFail": "Enregistrement impossible, réessayez dans un instant"
+ }
+};
+const LANG = I18N["{{LANG}}"] ? "{{LANG}}" : "en";
+const L = I18N[LANG];
+const KIND = L.kind, STATUS = L.status, PROMPT = L.prompt;
+const TABS = Object.entries(L.tabs);
+document.documentElement.lang = LANG;
+document.title = L.title;
+for (const k of ["title","eyebrow","lede"]) document.getElementById(k).textContent = L[k];
+document.getElementById("summary").textContent = L.loading;
+let tab = "nouveau", items = [], db = null, meta = null, readOnly = false;
+try{ const t = localStorage.getItem("tool-watch-tab"); if(t && TABS.some(x=>x[0]===t)) tab = t; }catch(e){}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,2200); }
+function fmtDate(iso){ if(!iso) return "-"; const d=new Date(iso); return isNaN(d)?iso:d.toLocaleDateString(L.locale,{day:"numeric",month:"long",year:"numeric"}); }
+
+function renderTabs(){
+  const count = k => k==="all" ? items.length : items.filter(i=>i.status===k).length;
+  $("#tabs").innerHTML = TABS.map(([k,l]) =>
+    `<button class="tab" role="tab" id="tab-${k}" data-k="${k}" aria-selected="${k===tab}">${l}<span class="n">${count(k)}</span></button>`).join("");
+}
+
+function renderSummary(){
+  const n = s => items.filter(i=>i.status===s).length;
+  const parts = [];
+  if(meta) parts.push(`<span>${L.lastRun} <b>${esc(fmtDate(meta.lastRun))}</b></span>`, `<span>${L.tracked} <b>${(meta.projects||[]).length}</b></span>`);
+  for(const k of ["nouveau","valide","approfondi","rejete"]) parts.push(`<span>${L.tabs[k]} <b>${n(k)}</b></span>`);
+  $("#summary").innerHTML = parts.join("");
+  const q = $("#queue"), w = n("valide");
+  q.hidden = !w;
+  if(w) q.innerHTML = `<p><b>${L.queue.replace("{n}", w)}</b> ${L.queueHelp}</p><code id="prompt-text">${esc(PROMPT)}</code><button class="btn ghost" data-act="copy">${L.copy}</button>`;
+  if(meta && meta.projects){
+    $("#projects").hidden = false;
+    const fresh = new Set(meta.newProjects||[]);
+    $("#projects-sum").textContent = `${L.tracked} (${meta.projects.length})` + (fresh.size ? " - " + L.fresh.replace("{n}", fresh.size) : "");
+    $("#plist").innerHTML = meta.projects.map(p => `<span class="chip${fresh.has(p.name)?" new":""}" title="${esc(p.themes||"")}">${esc(p.name)}</span>`).join("");
+  }
+}
+
+function card(i){
+  const decided = i.status !== "nouveau";
+  const projects = (i.projects||[]).map(p=>`<span class="chip">${esc(p)}</span>`).join("");
+  const link = i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>` : esc(i.title);
+  const deep = i.deepDive ? `<details class="deep"${i.status==="approfondi"?" open":""}><summary>${L.deep}${i.deepDiveAt?" - "+esc(fmtDate(i.deepDiveAt)):""}</summary><div class="deep-body">${esc(i.deepDive)}</div></details>` : "";
+  const actions = readOnly ? "" : decided
+    ? `<div class="actions">${i.note?`<span class="note">${L.note}${esc(i.note)}</span>`:""}${i.status==="approfondi"?`<button class="btn go" data-act="traite" data-id="${esc(i.id)}">${L.done}</button>`:""}<button class="btn ghost" data-act="reset" data-id="${esc(i.id)}">${i.status==="traite"?L.back:L.reset}</button></div>`
+    : `<div class="actions"><textarea id="note-${esc(i.id)}" rows="1" placeholder="${esc(L.placeholder)}"></textarea><button class="btn go" data-act="valide" data-id="${esc(i.id)}">${L.ask}</button><button class="btn no" data-act="rejete" data-id="${esc(i.id)}">${L.reject}</button></div>`;
+  return `<article class="card" data-status="${esc(i.status)}">
+    <div class="top"><span class="kind">${esc(KIND[i.kind]||i.kind||"Outil")}</span><h3>${link}</h3>${decided?`<span class="status ${esc(i.status)}">${esc(STATUS[i.status]||i.status)}</span>`:""}</div>
+    <p>${esc(i.summary)}</p>
+    ${i.why?`<p class="why"><strong>${L.why}</strong> ${esc(i.why)}</p>`:""}
+    <div class="meta">${projects}${i.effort?`<span class="sep">|</span><span>${L.effortLabel} ${esc(L.effort[i.effort]||i.effort)}</span>`:""}${i.cost?`<span class="sep">|</span><span>${esc(i.cost)}</span>`:""}</div>
+    ${i.status==="valide"&&!i.deepDive?`<p class="note">${L.pending}</p>`:""}${deep}${actions}
+  </article>`;
+}
+
+function renderList(){
+  const shown = items.filter(i => tab==="all" || i.status===tab);
+  if(!db && !items.length){ $("#list").innerHTML = `<div class="empty">${L.noDb}</div>`; return; }
+  if(!shown.length){
+    const msg = tab==="nouveau" ? L.emptyNew : L.emptyOther;
+    $("#list").innerHTML = `<div class="empty">${msg}</div>`; return;
+  }
+  const weeks = {};
+  shown.forEach(i => (weeks[i.week||L.noDate] ||= []).push(i));
+  $("#list").innerHTML = Object.keys(weeks).sort().reverse().map(w =>
+    `<section class="week"><h2>${esc(weekLabel(w))}</h2>${weeks[w].sort((a,b)=>(a.rank??99)-(b.rank??99)).map(card).join("")}</section>`).join("");
+}
+function weekLabel(w){ const m=/^(\d{4})-W(\d{2})$/.exec(w); return m?L.week.replace("{n}",+m[2]).replace("{y}",m[1]):w; }
+function render(){ renderTabs(); renderSummary(); renderList(); }
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest(".tab");
+  if(t){ tab=t.dataset.k; try{localStorage.setItem("tool-watch-tab",tab)}catch(_){}; render(); return; }
+  const b = e.target.closest("button[data-act]");
+  if(b && b.dataset.act==="copy"){
+    try{ await navigator.clipboard.writeText(PROMPT); toast(L.copied); }
+    catch(_){ const r=document.createRange(); r.selectNodeContents($("#prompt-text")); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(L.selected); }
+    return;
+  }
+  if(!b || !db) return;
+  const id=b.dataset.id, act=b.dataset.act;
+  const noteEl=document.getElementById("note-"+id);
+  const cur = items.find(x=>x.id===id);
+  const patch = act==="traite" ? {status:"traite",treatedAt:new Date().toISOString()} : act==="reset" ? (cur?.status==="traite" ? {status:"approfondi",treatedAt:null} : {status:"nouveau",decidedAt:null,note:""}) : {status:act,decidedAt:new Date().toISOString(),note:(noteEl?.value||"").trim()};
+  b.closest(".actions").querySelectorAll("button").forEach(x=>x.disabled=true);
+  try{
+    await db.doc("proposals/"+id).update(patch);
+    toast(act==="traite"?L.tDone:act==="valide"?L.tAsk:act==="rejete"?L.tReject:L.tReset);
+  }catch(err){
+    if(err?.code==="invalid_argument"){ readOnly=true; render(); toast(L.tRead); }
+    else { toast(L.tFail); b.closest(".actions")?.querySelectorAll("button").forEach(x=>x.disabled=false); }
+  }
+});
+
+render();
+(async () => {
+  db = await window.claude?.use?.("db") ?? null;
+  if(!db){ render(); return; }
+  db.collection("proposals").onSnapshot(s => { items = s.docs.map(d => ({id:d.id, ...d.data()})); render(); }, () => render());
+  db.doc("meta/state").onSnapshot(s => { meta = s.exists ? s.data() : null; render(); });
+})();
+</script>

@@ -1,0 +1,18 @@
+{
+  "name": "tool-watch",
+  "version": "1.0.0",
+  "description": "Weekly watch of skills, plugins, MCP servers and tools for your own projects, in a private Artifact page (English and French).",
+  "author": {
+    "name": "jherard-fr"
+  },
+  "repository": "https://github.com/jherard-fr/tool-watch",
+  "license": "MIT",
+  "keywords": [
+    "watch",
+    "veille",
+    "mcp",
+    "plugins",
+    "artifact",
+    "scheduled-task"
+  ]
+}

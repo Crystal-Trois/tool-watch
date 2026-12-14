@@ -1,0 +1,14 @@
+{
+  "name": "tool-watch",
+  "description": "Weekly watch of skills, plugins, MCP servers and tools for your own projects, in a private Artifact page (English and French).",
+  "owner": {
+    "name": "jherard-fr"
+  },
+  "plugins": [
+    {
+      "name": "tool-watch",
+      "source": "./",
+      "description": "Weekly watch of skills, plugins, MCP servers and tools for your own projects, in a private Artifact page (English and French)."
+    }
+  ]
+}
